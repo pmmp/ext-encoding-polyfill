@@ -1,0 +1,16 @@
+{
+    "name": "pocketmine/ext-encoding-polyfill",
+    "description": "Polyfill for ext-encoding extension",
+    "type": "library",
+    "require": {
+        "pocketmine/binaryutils": "~0.2.0",
+        "php": "^8.1"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "2.1.22"
+    },
+    "autoload": {
+        "files": ["./polyfill.php"]
+    },
+    "license": "MIT"
+}

@@ -1,0 +1,15 @@
+includes:
+	- phpstan-ignored.neon
+
+parameters:
+	level: 10
+	checkImplicitMixed: true
+	treatPhpDocTypesAsCertain: false
+	exceptions:
+		check:
+			missingCheckedExceptionInThrows: true
+		uncheckedExceptionClasses:
+			- Error
+
+	paths:
+		- polyfill.php
