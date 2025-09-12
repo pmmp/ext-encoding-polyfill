@@ -10,8 +10,8 @@
         "ext-encoding": "self.version"
     },
     "require-dev": {
-        "phpstan/phpstan": "2.1.22",
-        "phpunit/phpunit": "^12.3"
+        "phpstan/phpstan": "2.1.25",
+        "phpunit/phpunit": "^9.0"
     },
     "autoload": {
         "files": ["./src/polyfill.php"]
