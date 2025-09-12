@@ -10,7 +10,7 @@
         "ext-encoding": "self.version"
     },
     "require-dev": {
-        "phpstan/phpstan": "2.1.22"
+        "phpstan/phpstan": "2.1.25"
     },
     "autoload": {
         "files": ["./src/polyfill.php"]
