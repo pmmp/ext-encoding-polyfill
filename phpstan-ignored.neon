@@ -4,22 +4,22 @@ parameters:
 			message: '#^Property pmmp\\encoding\\ByteBufferReader\:\:\$buffer \(string\) does not accept mixed\.$#'
 			identifier: assign.propertyType
 			count: 1
-			path: polyfill.php
+			path: src/polyfill.php
 
 		-
 			message: '#^Property pmmp\\encoding\\ByteBufferReader\:\:\$offset \(int\) does not accept mixed\.$#'
 			identifier: assign.propertyType
 			count: 1
-			path: polyfill.php
+			path: src/polyfill.php
 
 		-
 			message: '#^Property pmmp\\encoding\\ByteBufferWriter\:\:\$buffer \(string\) does not accept mixed\.$#'
 			identifier: assign.propertyType
 			count: 1
-			path: polyfill.php
+			path: src/polyfill.php
 
 		-
 			message: '#^Property pmmp\\encoding\\ByteBufferWriter\:\:\$offset \(int\) does not accept mixed\.$#'
 			identifier: assign.propertyType
 			count: 1
-			path: polyfill.php
+			path: src/polyfill.php

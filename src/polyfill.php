@@ -1,14 +1,26 @@
 <?php
 
+declare(strict_types=1);
+
 namespace pmmp\encoding;
 
+use pocketmine\utils\Binary;
 use pocketmine\utils\BinaryDataException;
+use function chr;
 use function class_alias;
-use function gettype;
-use function is_int;
+use function extension_loaded;
+use function ord;
 use function strlen;
 use function substr;
 
+if(extension_loaded('encoding')){
+	return;
+}
+/*
+echo "---- USING POLYFILL FOR EXT-ENCODING ----\n";
+echo "Warning: The polyfill is significantly slower than the extension version.\n";
+echo "You should use the extension where possible for 5-10x better performance.\n";
+*/
 class_alias(BinaryDataException::class, DataDecodeException::class);
 
 final class ByteBufferReader{
@@ -111,7 +123,7 @@ final class ByteBufferWriter{
 
 	/**
 	 * Constructs a new ByteBufferWriter.
-     * The provided string will be written at the start of the buffer as if readByteArray() was called.
+	 * The provided string will be written at the start of the buffer as if readByteArray() was called.
 	 */
 	public function __construct(string $prefix = ''){
 		$this->buffer = $prefix;
@@ -244,9 +256,7 @@ final class ByteBufferWriter{
 	}
 }
 
-	use pocketmine\utils\Binary;use function var_dump;
-
-	final class Byte{
+final class Byte{
 
 	private function __construct(){}
 
@@ -288,7 +298,6 @@ final class ByteBufferWriter{
 	}
 }
 
-
 final class BE{
 
 	private function __construct(){}
@@ -311,34 +320,6 @@ final class BE{
 		return Binary::writeShort($value);
 	}
 
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readUnsignedShortArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			$result[] = Binary::readShort($buffer->readByteArray(2));
-		}
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeUnsignedShortArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		$offset = 0;
-		foreach($values as $value){
-			if(!is_int($value)){
-				throw new \TypeError("Array must contain only int, " . gettype($value) . " given at position $offset");
-			}
-			$buffer->writeByteArray(Binary::writeShort($value));
-			++$offset;
-		}
-	}
-
 	/** @throws DataDecodeException */
 	public static function readSignedShort(\pmmp\encoding\ByteBufferReader $buffer) : int{
 		return Binary::readSignedShort($buffer->readByteArray(2));
@@ -357,35 +338,6 @@ final class BE{
 	public static function packSignedShort(int $value) : string{
 		//Binary:: doesn't have different signed vs unsigned write methods
 		return Binary::writeShort($value);
-	}
-
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readSignedShortArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			$result[] = Binary::readSignedShort($buffer->readByteArray(2));
-		}
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeSignedShortArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		$offset = 0;
-		foreach($values as $value){
-			if(!is_int($value)){
-				throw new \TypeError("Array must contain only int, " . gettype($value) . " given at position $offset");
-			}
-			//Binary:: doesn't have different signed vs unsigned write methods
-			$buffer->writeByteArray(Binary::writeShort($value));
-			++$offset;
-		}
 	}
 
 	/** @throws DataDecodeException */
@@ -408,34 +360,6 @@ final class BE{
 		return Binary::writeInt($value);
 	}
 
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readUnsignedIntArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			$result[] = Binary::unsignInt(Binary::readInt($buffer->readByteArray(4)));
-		}
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeUnsignedIntArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		$offset = 0;
-		foreach($values as $value){
-			if(!is_int($value)){
-				throw new \TypeError("Array must contain only int, " . gettype($value) . " given at position $offset");
-			}
-			$buffer->writeByteArray(Binary::writeInt($value));
-			++$offset;
-		}
-	}
-
 	/** @throws DataDecodeException */
 	public static function readSignedInt(\pmmp\encoding\ByteBufferReader $buffer) : int{
 		return Binary::readInt($buffer->readByteArray(4));
@@ -452,34 +376,6 @@ final class BE{
 
 	public static function packSignedInt(int $value) : string{
 		return Binary::writeInt($value);
-	}
-
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readSignedIntArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			$result[] = Binary::readInt($buffer->readByteArray(4));
-		}
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeSignedIntArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		$offset = 0;
-		foreach($values as $value){
-			if(!is_int($value)){
-				throw new \TypeError("Array must contain only int, " . gettype($value) . " given at position $offset");
-			}
-			$buffer->writeByteArray(Binary::writeInt($value));
-			++$offset;
-		}
 	}
 
 	/** @throws DataDecodeException */
@@ -499,35 +395,6 @@ final class BE{
 
 	public static function packUnsignedLong(int $value) : string{
 		return Binary::writeLong($value);
-	}
-
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readUnsignedLongArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			//this is still signed, but exists for the purpose of code being self-documenting
-			$result[] = Binary::readLong($buffer->readByteArray(8));
-		}
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeUnsignedLongArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		$offset = 0;
-		foreach($values as $value){
-			if(!is_int($value)){
-				throw new \TypeError("Array must contain only int, " . gettype($value) . " given at position $offset");
-			}
-			$buffer->writeByteArray(Binary::writeLong($value));
-			++$offset;
-		}
 	}
 
 	/** @throws DataDecodeException */
@@ -551,36 +418,6 @@ final class BE{
 		return Binary::writeLong($value);
 	}
 
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readSignedLongArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			//same as unsigned
-			$result[] = Binary::readLong($buffer->readByteArray(8));
-		}
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeSignedLongArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		$offset = 0;
-		foreach($values as $value){
-			//same as unsigned
-			if(!is_int($value)){
-				throw new \TypeError("Array must contain only int, " . gettype($value) . " given at position $offset");
-			}
-			$buffer->writeByteArray(Binary::writeLong($value));
-			++$offset;
-		}
-	}
-
 	/** @throws DataDecodeException */
 	public static function readFloat(\pmmp\encoding\ByteBufferReader $buffer) : float{
 		return Binary::readFloat($buffer->readByteArray(4));
@@ -597,34 +434,6 @@ final class BE{
 
 	public static function packFloat(float $value) : string{
 		return Binary::writeFloat($value);
-	}
-
-	/**
-	 * @return float[]
-	 * @phpstan-return list<float>
-	 * @throws DataDecodeException
-	 */
-	public static function readFloatArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			$result[] = Binary::readFloat($buffer->readByteArray(4));
-		}
-		return $result;
-	}
-
-	/**
-	 * @param float[] $values
-	 * @phpstan-param list<float> $values
-	 */
-	public static function writeFloatArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		$offset = 0;
-		foreach($values as $value){
-			if(!is_float($value) && !is_int($value)){
-				throw new \TypeError("Array must contain only float, " . gettype($value) . " given at position $offset");
-			}
-			$buffer->writeByteArray(Binary::writeFloat($value));
-			++$offset;
-		}
 	}
 
 	/** @throws DataDecodeException */
@@ -645,34 +454,6 @@ final class BE{
 		return Binary::writeDouble($value);
 	}
 
-	/**
-	 * @return float[]
-	 * @phpstan-return list<float>
-	 * @throws DataDecodeException
-	 */
-	public static function readDoubleArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			$result[] = Binary::readDouble($buffer->readByteArray(8));
-		}
-		return $result;
-	}
-
-	/**
-	 * @param float[] $values
-	 * @phpstan-param list<float> $values
-	 */
-	public static function writeDoubleArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		$offset = 0;
-		foreach($values as $value){
-			if(!is_float($value) && !is_int($value)){
-				throw new \TypeError("Array must contain only float, " . gettype($value) . " given at position $offset");
-			}
-			$buffer->writeByteArray(Binary::writeDouble($value));
-			++$offset;
-		}
-	}
-
 	/** @throws DataDecodeException */
 	public static function readUnsignedTriad(\pmmp\encoding\ByteBufferReader $buffer) : int{
 		return Binary::readTriad($buffer->readByteArray(3));
@@ -689,29 +470,6 @@ final class BE{
 
 	public static function packUnsignedTriad(int $value) : string{
 		return Binary::writeTriad($value);
-	}
-
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readUnsignedTriadArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			$result[] = Binary::readTriad($buffer->readByteArray(3));
-		}
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeUnsignedTriadArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		foreach($values as $value){
-			$buffer->writeByteArray(Binary::writeTriad($value));
-		}
 	}
 
 	/** @throws DataDecodeException */
@@ -733,31 +491,6 @@ final class BE{
 	public static function packSignedTriad(int $value) : string{
 		//no Binary:: version of this
 		return Binary::writeTriad($value);
-	}
-
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readSignedTriadArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			//no Binary:: version of this
-			$result[] = Binary::readTriad($buffer->readByteArray(3)) << 40 >> 40;
-		}
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeSignedTriadArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		foreach($values as $value){
-			//no Binary:: version of this
-			$buffer->writeByteArray(Binary::writeTriad($value));
-		}
 	}
 }
 
@@ -783,29 +516,6 @@ final class LE{
 		return Binary::writeLShort($value);
 	}
 
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readUnsignedShortArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			$result[] = Binary::readLShort($buffer->readByteArray(2));
-		}
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeUnsignedShortArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		foreach($values as $value){
-			$buffer->writeByteArray(Binary::writeLShort($value));
-		}
-	}
-
 	/** @throws DataDecodeException */
 	public static function readSignedShort(\pmmp\encoding\ByteBufferReader $buffer) : int{
 		return Binary::readSignedLShort($buffer->readByteArray(2));
@@ -824,30 +534,6 @@ final class LE{
 	public static function packSignedShort(int $value) : string{
 		//Binary:: doesn't have different signed vs unsigned write methods
 		return Binary::writeLShort($value);
-	}
-
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readSignedShortArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			$result[] = Binary::readSignedLShort($buffer->readByteArray(2));
-		}
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeSignedShortArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		foreach($values as $value){
-			//Binary:: doesn't have different signed vs unsigned write methods
-			$buffer->writeByteArray(Binary::writeLShort($value));
-		}
 	}
 
 	/** @throws DataDecodeException */
@@ -870,29 +556,6 @@ final class LE{
 		return Binary::writeLInt($value);
 	}
 
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readUnsignedIntArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			$result[] = Binary::unsignInt(Binary::readLInt($buffer->readByteArray(4)));
-		}
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeUnsignedIntArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		foreach($values as $value){
-			$buffer->writeByteArray(Binary::writeLInt($value));
-		}
-	}
-
 	/** @throws DataDecodeException */
 	public static function readSignedInt(\pmmp\encoding\ByteBufferReader $buffer) : int{
 		return Binary::readLInt($buffer->readByteArray(4));
@@ -909,29 +572,6 @@ final class LE{
 
 	public static function packSignedInt(int $value) : string{
 		return Binary::writeLInt($value);
-	}
-
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readSignedIntArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			$result[] = Binary::readLInt($buffer->readByteArray(4));
-		}
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeSignedIntArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		foreach($values as $value){
-			$buffer->writeByteArray(Binary::writeLInt($value));
-		}
 	}
 
 	/** @throws DataDecodeException */
@@ -952,30 +592,6 @@ final class LE{
 
 	public static function packUnsignedLong(int $value) : string{
 		return Binary::writeLLong($value);
-	}
-
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readUnsignedLongArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			//this is still signed, but exists for the purpose of code being self-documenting
-			$result[] = Binary::readLLong($buffer->readByteArray(8));
-		}
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeUnsignedLongArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		foreach($values as $value){
-			$buffer->writeByteArray(Binary::writeLLong($value));
-		}
 	}
 
 	/** @throws DataDecodeException */
@@ -1000,31 +616,6 @@ final class LE{
 		return Binary::writeLLong($value);
 	}
 
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readSignedLongArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			//same as unsigned
-			$result[] = Binary::readLLong($buffer->readByteArray(8));
-		}
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeSignedLongArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		foreach($values as $value){
-			//same as unsigned
-			$buffer->writeByteArray(Binary::writeLLong($value));
-		}
-	}
-
 	/** @throws DataDecodeException */
 	public static function readFloat(\pmmp\encoding\ByteBufferReader $buffer) : float{
 		return Binary::readLFloat($buffer->readByteArray(4));
@@ -1041,29 +632,6 @@ final class LE{
 
 	public static function packFloat(float $value) : string{
 		return Binary::writeLFloat($value);
-	}
-
-	/**
-	 * @return float[]
-	 * @phpstan-return list<float>
-	 * @throws DataDecodeException
-	 */
-	public static function readFloatArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			$result[] = Binary::readLFloat($buffer->readByteArray(4));
-		}
-		return $result;
-	}
-
-	/**
-	 * @param float[] $values
-	 * @phpstan-param list<float> $values
-	 */
-	public static function writeFloatArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		foreach($values as $value){
-			$buffer->writeByteArray(Binary::writeLFloat($value));
-		}
 	}
 
 	/** @throws DataDecodeException */
@@ -1084,29 +652,6 @@ final class LE{
 		return Binary::writeLDouble($value);
 	}
 
-	/**
-	 * @return float[]
-	 * @phpstan-return list<float>
-	 * @throws DataDecodeException
-	 */
-	public static function readDoubleArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			$result[] = Binary::readLDouble($buffer->readByteArray(8));
-		}
-		return $result;
-	}
-
-	/**
-	 * @param float[] $values
-	 * @phpstan-param list<float> $values
-	 */
-	public static function writeDoubleArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		foreach($values as $value){
-			$buffer->writeByteArray(Binary::writeLDouble($value));
-		}
-	}
-
 	/** @throws DataDecodeException */
 	public static function readUnsignedTriad(\pmmp\encoding\ByteBufferReader $buffer) : int{
 		return Binary::readLTriad($buffer->readByteArray(3));
@@ -1123,29 +668,6 @@ final class LE{
 
 	public static function packUnsignedTriad(int $value) : string{
 		return Binary::writeLTriad($value);
-	}
-
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readUnsignedTriadArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			$result[] = Binary::readLTriad($buffer->readByteArray(3));
-		}
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeUnsignedTriadArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		foreach($values as $value){
-			$buffer->writeByteArray(Binary::writeLTriad($value));
-		}
 	}
 
 	/** @throws DataDecodeException */
@@ -1165,31 +687,6 @@ final class LE{
 
 	public static function packSignedTriad(int $value) : string{
 		return Binary::writeLTriad($value);
-	}
-
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readSignedTriadArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		for($i = 0; $i < $count; ++$i){
-			//no Binary:: version of this
-			$result[] = Binary::readLTriad($buffer->readByteArray(3)) << 40 >> 40;
-		}
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeSignedTriadArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		foreach($values as $value){
-			//no Binary:: version of this
-			$buffer->writeByteArray(Binary::writeLTriad($value));
-		}
 	}
 }
 
@@ -1212,51 +709,12 @@ final class VarInt{
 	}
 
 	public static function writeUnsignedInt(\pmmp\encoding\ByteBufferWriter $buffer, int $value) : void{
-		try{
-			$raw = Binary::writeUnsignedVarInt($value);
-		}catch(\InvalidArgumentException $e){
-			throw new \ValueError($e->getMessage(), 0, $e);
-		}
+		$raw = Binary::writeUnsignedVarInt($value);
 		$buffer->writeByteArray($raw);
 	}
 
 	public static function packUnsignedInt(int $value) : string{
-		try{
-			return Binary::writeUnsignedVarInt($value);
-		}catch(\InvalidArgumentException $e){
-			throw new \ValueError($e->getMessage(), 0, $e);
-		}
-	}
-
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readUnsignedIntArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		$data = $buffer->getData();
-		$offset = $buffer->getOffset();
-		for($i = 0; $i < $count; ++$i){
-			$result[] = Binary::readUnsignedVarInt($data, $offset);
-		}
-		$buffer->setOffset($offset);
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeUnsignedIntArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		foreach($values as $value){
-			try{
-				$raw = Binary::writeUnsignedVarInt($value);
-			}catch(\InvalidArgumentException $e){
-				throw new \ValueError($e->getMessage(), 0, $e);
-			}
-			$buffer->writeByteArray($raw);
-		}
+		return Binary::writeUnsignedVarInt($value);
 	}
 
 	/** @throws DataDecodeException */
@@ -1274,51 +732,12 @@ final class VarInt{
 	}
 
 	public static function writeSignedInt(\pmmp\encoding\ByteBufferWriter $buffer, int $value) : void{
-		try{
-			$raw = Binary::writeVarInt($value);
-		}catch(\InvalidArgumentException $e){
-			throw new \ValueError($e->getMessage(), 0, $e);
-		}
+		$raw = Binary::writeVarInt($value);
 		$buffer->writeByteArray($raw);
 	}
 
 	public static function packSignedInt(int $value) : string{
-		try{
-			return Binary::writeVarInt($value);
-		}catch(\InvalidArgumentException $e){
-			throw new \ValueError($e->getMessage(), 0, $e);
-		}
-	}
-
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readSignedIntArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		$data = $buffer->getData();
-		$offset = $buffer->getOffset();
-		for($i = 0; $i < $count; ++$i){
-			$result[] = Binary::readVarInt($data, $offset);
-		}
-		$buffer->setOffset($offset);
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeSignedIntArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		foreach($values as $value){
-			try{
-				$raw = Binary::writeVarInt($value);
-			}catch(\InvalidArgumentException $e){
-				throw new \ValueError($e->getMessage(), 0, $e);
-			}
-			$buffer->writeByteArray($raw);
-		}
+		return Binary::writeVarInt($value);
 	}
 
 	/** @throws DataDecodeException */
@@ -1336,51 +755,12 @@ final class VarInt{
 	}
 
 	public static function writeUnsignedLong(\pmmp\encoding\ByteBufferWriter $buffer, int $value) : void{
-		try{
-			$raw = Binary::writeUnsignedVarLong($value);
-		}catch(\InvalidArgumentException $e){
-			throw new \ValueError($e->getMessage(), 0, $e);
-		}
+		$raw = Binary::writeUnsignedVarLong($value);
 		$buffer->writeByteArray($raw);
 	}
 
 	public static function packUnsignedLong(int $value) : string{
-		try{
-			return Binary::writeUnsignedVarLong($value);
-		}catch(\InvalidArgumentException $e){
-			throw new \ValueError($e->getMessage(), 0, $e);
-		}
-	}
-
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readUnsignedLongArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		$data = $buffer->getData();
-		$offset = $buffer->getOffset();
-		for($i = 0; $i < $count; ++$i){
-			$result[] = Binary::readUnsignedVarLong($data, $offset);
-		}
-		$buffer->setOffset($offset);
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeUnsignedLongArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		foreach($values as $value){
-			try{
-				$raw = Binary::writeUnsignedVarLong($value);
-			}catch(\InvalidArgumentException $e){
-				throw new \ValueError($e->getMessage(), 0, $e);
-			}
-			$buffer->writeByteArray($raw);
-		}
+		return Binary::writeUnsignedVarLong($value);
 	}
 
 	/** @throws DataDecodeException */
@@ -1398,51 +778,12 @@ final class VarInt{
 	}
 
 	public static function writeSignedLong(\pmmp\encoding\ByteBufferWriter $buffer, int $value) : void{
-		try{
-			$raw = Binary::writeVarLong($value);
-		}catch(\InvalidArgumentException $e){
-			throw new \ValueError($e->getMessage(), 0, $e);
-		}
+		$raw = Binary::writeVarLong($value);
 		$buffer->writeByteArray($raw);
 	}
 
 	public static function packSignedLong(int $value) : string{
-		try{
-			return Binary::writeVarLong($value);
-		}catch(\InvalidArgumentException $e){
-			throw new \ValueError($e->getMessage(), 0, $e);
-		}
-	}
-
-	/**
-	 * @return int[]
-	 * @phpstan-return list<int>
-	 * @throws DataDecodeException
-	 */
-	public static function readSignedLongArray(\pmmp\encoding\ByteBufferReader $buffer, int $count) : array{
-		$result = [];
-		$data = $buffer->getData();
-		$offset = $buffer->getOffset();
-		for($i = 0; $i < $count; ++$i){
-			$result[] = Binary::readVarLong($data, $offset);
-		}
-		$buffer->setOffset($offset);
-		return $result;
-	}
-
-	/**
-	 * @param int[] $values
-	 * @phpstan-param list<int> $values
-	 */
-	public static function writeSignedLongArray(\pmmp\encoding\ByteBufferWriter $buffer, array $values) : void{
-		foreach($values as $value){
-			try{
-				$raw = Binary::writeVarLong($value);
-			}catch(\InvalidArgumentException $e){
-				throw new \ValueError($e->getMessage(), 0, $e);
-			}
-			$buffer->writeByteArray($raw);
-		}
+		return Binary::writeVarLong($value);
 	}
 }
 
