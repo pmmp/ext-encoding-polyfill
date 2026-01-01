@@ -21,7 +21,7 @@ jobs:
         php-version: ${{ matrix.php }}
 
     - name: Cache Composer packages
-      uses: actions/cache@v4
+      uses: actions/cache@v5
       with:
         path: "~/.cache/composer"
         key: "php-${{ matrix.php }}-composer-${{ hashFiles('**/composer.json') }}"
